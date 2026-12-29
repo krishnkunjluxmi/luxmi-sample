@@ -21,7 +21,7 @@ Sample products in `content.js` must be checked against what you actually sell.
 ## Photographs
 Put them in `assets/images/` with these exact lowercase names, as real WebP files
 (convert PNG/JPG at https://squoosh.app; aim for under 300 KB each).
-A placeholder shows until the file exists.
+A 3D illustration (or the 3D stand, on the hero) shows until the file exists.
 
 | File | Ratio |
 |---|---|
@@ -36,10 +36,16 @@ A placeholder shows until the file exists.
 | gallery-01.webp to gallery-04.webp | 4:5 |
 | contact-editorial.webp | 4:5 |
 
-`gifting-editorial.webp` is also shown in a 4:5 arch on the homepage, so keep its subject in the centre.
+`gallery-02.webp` also appears on the homepage.
 The products are matched as: 01 Kaju Katli, 02 Celebration Cake, 03 Assorted Pastries.
 For other products, set their `image` field in `content.js`.
 
+## 3D and motion
+- `assets/js/scene3d.js`: the live 3D sweet stand on the homepage (drag to spin, scroll to lift).
+- `assets/art/`: 3D-rendered illustrations. Each is replaced automatically once the matching photo exists.
+  For products without a photo, set `image` in `content.js`.
+- Effects are toned down for visitors who have "reduce motion" switched on.
+
 ## Notes
 - The website has no server: forms prepare a message that the visitor sends through WhatsApp or email.
-- Fonts load from Google Fonts.
+- Fonts (Bodoni Moda, Manrope) are included in the site; no internet font service is needed.
