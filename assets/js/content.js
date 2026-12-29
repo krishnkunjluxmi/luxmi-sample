@@ -45,10 +45,10 @@ window.SITE = {
 
   /* The four large cards on the Home and Our Story pages */
   collections: [
-    { name: "Traditional Indian Sweets", text: "Mithai for festivals, family and good news.", image: "assets/images/collection-sweets.webp", link: "collections.html?category=sweets" },
-    { name: "Celebration Cakes", text: "For birthdays, anniversaries and milestones.", image: "assets/images/collection-cakes.webp", link: "collections.html?category=cakes" },
-    { name: "Bakery & Pastries", text: "Breads, pastries and tea-time favourites.", image: "assets/images/collection-bakery.webp", link: "collections.html?category=bakery" },
-    { name: "Gifting Collections", text: "Boxes and hampers, presented with care.", image: "assets/images/collection-gifting.webp", link: "gifting.html" }
+    { name: "Traditional Indian Sweets", text: "Mithai for festivals, family and good news.", image: "assets/images/collection-sweets.webp", art: "motichoor-laddu", link: "collections.html?category=sweets" },
+    { name: "Celebration Cakes", text: "For birthdays, anniversaries and milestones.", image: "assets/images/collection-cakes.webp", art: "celebration-cake", link: "collections.html?category=cakes" },
+    { name: "Bakery & Pastries", text: "Breads, pastries and tea-time favourites.", image: "assets/images/collection-bakery.webp", art: "pastries", link: "collections.html?category=bakery" },
+    { name: "Gifting Collections", text: "Boxes and hampers, presented with care.", image: "assets/images/collection-gifting.webp", art: "wedding", link: "gifting.html" }
   ],
 
   /* SAMPLE ITEMS: please confirm each one is something you actually sell.

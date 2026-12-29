@@ -19,34 +19,29 @@
     return c ? c.name : "";
   }
 
-  /* ---------- Images with placeholders ---------- */
-  var MOTIF = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 42c0-13 9-22 20-22s20 9 20 22M8 42h48M14 48h36M32 20v-4"/><circle cx="32" cy="12" r="3.5"/></svg>';
-  function slot(src, alt, cls) {
-    return '<figure class="media ' + cls + '" data-img="' + esc(src) + '" data-alt="' + esc(alt) + '"></figure>';
+  /* ---------- Images: your photo first, 3D illustration until it exists ---------- */
+  function slot(src, alt, cls, art) {
+    return '<figure class="media ' + cls + '" data-img="' + esc(src) + '" data-art="' + esc(art || "") + '" data-alt="' + esc(alt) + '"></figure>';
   }
   function hydrate(root) {
     $$("[data-img]", root).forEach(function (box) {
       if (box.dataset.done) return;
       box.dataset.done = "1";
-      var src = box.dataset.img, alt = box.dataset.alt || "";
-      box.innerHTML = '<div class="ph" role="img" aria-label="' + esc(alt) + ' (photograph coming soon)">' + MOTIF + "<span>Photograph coming soon</span></div>";
-      if (box.dataset.mobile && window.matchMedia("(max-width:1079px)").matches) {
-        load(box, box.dataset.mobile, alt, function () { load(box, src, alt); });
-      } else if (src) load(box, src, alt);
+      var list = [];
+      if (box.dataset.mobile && window.matchMedia("(max-width:1079px)").matches) list.push(box.dataset.mobile);
+      if (box.dataset.img) list.push(box.dataset.img);
+      if (box.dataset.art) list.push("assets/art/" + box.dataset.art + ".webp");
+      load(box, list, box.dataset.alt || "");
     });
   }
-  function load(box, src, alt, fallback) {
-    var img = new Image();
-    img.alt = alt;
+  function load(box, list, alt) {
+    if (!list.length) return;
+    var src = list.shift(), art = src.indexOf("assets/art/") === 0, img = new Image();
+    img.alt = art ? "Illustration: " + alt : alt;
     img.decoding = "async";
-    if (!box.hasAttribute("data-eager")) img.loading = "lazy";
-    img.onload = function () {
-      box.classList.add("loaded");
-      $(".ph", box).setAttribute("aria-hidden", "true");
-      var hero = box.closest(".hero");
-      if (hero) hero.classList.add("has-image");
-    };
-    img.onerror = function () { img.remove(); if (fallback) fallback(); };
+    if (!box.closest(".hero")) img.loading = "lazy";
+    img.onload = function () { box.classList.add("loaded"); if (art) box.classList.add("is-art"); };
+    img.onerror = function () { img.remove(); load(box, list, alt); };
     img.src = src;
     box.appendChild(img);
   }
@@ -111,14 +106,14 @@
   /* ---------- Collections and products ---------- */
   function renderCollections() {
     $$("[data-collections]").forEach(function (el) {
-      el.innerHTML = S.collections.map(function (c) {
-        return '<a class="col-card reveal" href="' + esc(c.link) + '">' + slot(c.image, c.name, "r45 arch") +
-          "<h3>" + esc(c.name) + "</h3><p>" + esc(c.text) + "</p></a>";
+      el.innerHTML = S.collections.map(function (c, i) {
+        return '<a class="panel" style="--i:' + i + '" href="' + esc(c.link) + '"><div class="panel-text"><h3>' + esc(c.name) + "</h3><p>" + esc(c.text) + "</p><b>Explore</b></div>" +
+          slot(c.image, c.name, "", c.art) + "</a>";
       }).join("");
     });
   }
   function card(p, ratio) {
-    return '<article class="card reveal" data-tilt>' + slot(p.image, p.name, ratio) +
+    return '<article class="card reveal" data-tilt>' + slot(p.image, p.name, ratio, p.id) +
       '<div class="card-body"><p class="eyebrow">' + esc(catName(p.category)) + "</p><h3>" + esc(p.name) + "</h3><p>" + esc(p.text) + "</p>" +
       '<div class="actions"><button type="button" class="btn ghost" data-view="' + esc(p.id) + '">View Details</button>' +
       '<button type="button" class="btn" data-enquire="' + esc(p.name) + '">Enquire</button></div></div></article>';
@@ -174,7 +169,7 @@
   function view(id) {
     var p = allItems().filter(function (x) { return x.id === id; })[0];
     if (!p) return;
-    var d = dialog("product", '<div class="detail">' + slot(p.image, p.name, "r11") +
+    var d = dialog("product", '<div class="detail">' + slot(p.image, p.name, "r11", p.id) +
       '<div class="body"><p class="eyebrow">' + esc(catName(p.category)) + "</p><h2>" + esc(p.name) + "</h2><p>" + esc(p.text) + "</p>" +
       "<p>Please ask us about availability, pack sizes, ingredients and price.</p>" +
       '<div class="actions"><button type="button" class="btn" data-enquire="' + esc(p.name) + '">Enquire</button></div></div></div>');
@@ -270,11 +265,11 @@
     buttons.forEach(function (btn, start) {
       btn.addEventListener("click", function () {
         var i = start;
-        var d = dialog("lightbox", '<div class="stage"></div><div class="nav-row"><button type="button" class="btn ghost" data-step="-1">Previous</button><button type="button" class="btn ghost" data-step="1">Next</button></div>');
+        var d = dialog("lightbox", '<div class="lb-stage"></div><div class="nav-row"><button type="button" class="btn ghost" data-step="-1">Previous</button><button type="button" class="btn ghost" data-step="1">Next</button></div>');
         d.setAttribute("aria-label", "Gallery");
         function paint() {
           var f = $("[data-img]", buttons[i]);
-          $(".stage", d).innerHTML = slot(f.dataset.img, f.dataset.alt, "r45");
+          $(".lb-stage", d).innerHTML = slot(f.dataset.img, f.dataset.alt, "r45", f.dataset.art);
           hydrate(d);
         }
         function step(n) { i = (i + n + buttons.length) % buttons.length; paint(); }
@@ -301,21 +296,53 @@
       el.addEventListener("pointermove", function (e) {
         var r = el.getBoundingClientRect();
         var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        el.style.transform = "perspective(800px) rotateX(" + (-y * 4) + "deg) rotateY(" + (x * 4) + "deg) translateY(-3px)";
+        el.style.transform = "perspective(800px) rotateX(" + (-y * 10) + "deg) rotateY(" + (x * 10) + "deg) translateY(-3px)";
       });
       el.addEventListener("pointerleave", function () { el.style.transform = ""; });
     });
   }
-  function parallax() {
-    var el = $(".hero-photo .media");
-    if (!el || calm || !window.matchMedia("(min-width:1080px)").matches) return;
-    addEventListener("scroll", function () {
-      if (scrollY < 900) el.style.transform = "translateY(" + scrollY * 0.15 + "px)";
-    }, { passive: true });
+  /* Scroll effects: parallax layers, progress bar, word reveal, opening gift box */
+  function scrollFx() {
+    var words = $(".big-words"), spans = [];
+    if (words) {
+      words.innerHTML = words.textContent.trim().split(/\s+/).map(function (w) { return "<span>" + esc(w) + "</span>"; }).join(" ");
+      spans = $$("span", words);
+    }
+    var layers = $$("[data-speed]"), unbox = $(".unbox"), head = $(".header"), queued = false;
+    function clamp(n) { return Math.max(0, Math.min(1, n)); }
+    function update() {
+      queued = false;
+      var h = innerHeight, max = document.documentElement.scrollHeight - h;
+      head.style.setProperty("--scroll", max > 0 ? clamp(scrollY / max) : 0);
+      if (calm) {
+        spans.forEach(function (w) { w.classList.add("on"); });
+        if (unbox) { unbox.style.setProperty("--open", 1); }
+        return;
+      }
+      layers.forEach(function (el) {
+        var r = el.parentNode.getBoundingClientRect();
+        if (r.bottom < -200 || r.top > h + 200) return;
+        el.style.translate = "0 " + ((r.top + r.height / 2 - h / 2) * Number(el.dataset.speed)).toFixed(1) + "px";
+      });
+      if (words) {
+        var wr = words.getBoundingClientRect(), n = clamp((h * .88 - wr.top) / (wr.height + h * .3)) * spans.length;
+        spans.forEach(function (w, i) { w.classList.toggle("on", i < n); });
+      }
+      if (unbox) {
+        var u = unbox.getBoundingClientRect(), p = clamp(-u.top / (u.height - h));
+        unbox.style.setProperty("--p", p.toFixed(3));
+        var o = clamp((p - .08) / .6);
+        unbox.style.setProperty("--open", (o * o * (3 - 2 * o)).toFixed(3));
+      }
+    }
+    function ask() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
+    update();
   }
 
   fillText(); fillContact(); menu(); renderCollections(); renderProducts(); outlets(); forms();
-  hydrate(document); reveal(document); tilt(document); gallery(); parallax();
+  hydrate(document); reveal(document); tilt(document); gallery(); scrollFx();
   var wanted = new URLSearchParams(location.search).get("product");
   if (wanted) view(wanted);
 })();
