@@ -1,0 +1,3 @@
+Upload your logo into this folder (assets/brand), named exactly:
+
+shree-luxmi-logo.png

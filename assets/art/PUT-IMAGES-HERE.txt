@@ -1,0 +1,21 @@
+Upload these images into this folder (assets/art), with these exact names:
+
+celebration-cake.webp
+chocolate-cake.webp
+cookies.webp
+corporate.webp
+cut-cookie.webp
+cut-jamun.webp
+cut-katli.webp
+cut-laddu.webp
+festive.webp
+gift-box.webp
+gulab-jamun.webp
+kaju-katli.webp
+motichoor-laddu.webp
+namkeen.webp
+pastries.webp
+puff.webp
+wedding.webp
+wide-display.webp
+wide-gifting.webp
